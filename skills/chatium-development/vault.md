@@ -8,7 +8,25 @@ Work in the consuming account. The application slug is `vault`; an SDK declarati
 
 The server SDK applies the caller's Vault access rules. Creating folders, registering files and listing personal root files require a real user. `chatium exec` uses the CLI OAuth user; its role and folder access determine the result. It does not turn a personal-root list into all account files. Run one-off operations through [exec](exec.md) in the account's Source Git checkout, and keep persistent behavior in application modules.
 
-Folder visibility and permission to manage a folder differ. An access error is not evidence of an absent application. Use the public SDK and report the inaccessible target; direct reads/writes of Vault's private Heap tables bypass its model and access logic.
+An access error is not evidence of an absent application. Use the public SDK and report the inaccessible target; direct reads/writes of Vault's private Heap tables or its RBAC grants bypass its model and access logic.
+
+### Folder access
+
+Vault folders carry per-user and per-Role access, set by people in Vault's «Доступ» dialog. Recipients are staff users (AI-agent Bot users included), «Все сотрудники» (`system:Staff`), «Администраторы» (`system:Admin`), Developer, Owner and Custom Roles. Three levels:
+
+| Level | Allows in the folder |
+| --- | --- |
+| Viewer | Open, list, search, read and download files, use them as AI references, see existing public links |
+| Editor | Viewer, plus upload/register, rename, move and delete files, create subfolders, AI generation, file public links |
+| Manager | Editor, plus access and inheritance, folder settings and publication, renaming, moving and deleting the folder itself, export to the knowledge base |
+
+- Access adds up down the tree. A subfolder may turn inheritance off: that cuts Viewer and Editor from above, never Manager; a Manager of a folder manages everything below it.
+- The owner of a top-level folder is Manager of its whole tree. Whoever creates a subfolder becomes its Manager. A new top-level folder is private; a new subfolder inherits.
+- Roles «View/Edit/Manage all folders» give a level on every folder (Manage is included in Admin). They open folders by ID but never add other people's folders to lists or search. «View other users' drives» (Developer, Owner) lets search (`searchVaultFolders`, `searchVaultFiles`) find every folder and file; `listVaultFolders` still lists only the caller's own trees and folders granted to them.
+- Files outside folders belong to their uploader; Developer and Owner may also open and change them, and a file without an uploader is open to Admins.
+- A server SDK call without a Staff-tier user (a job, webhook, anonymous visitor or customer) gets, on folders, exactly what is granted to «Все сотрудники».
+
+Vault moves accounts to this model gradually; until an account is moved, a folder's `access` setting (`private`, `staff`, `admins`, `inherit`) decides. There, anyone who opens a folder may change its files, a folder is managed by Admins, the owner of its top-level folder or its creator, and moving a folder to the top level keeps its owner. The SDK methods and their arguments are the same under both. The SDK has no function that returns a folder's level or its grants, and none that grants access. To know whether the caller may do something, call the SDK method as that caller: it checks the right level and throws when access is missing (`getVaultFolder` throws for a folder the caller cannot open). Send the user to the folder's «Доступ» dialog in Vault to share it.
 
 Inspect the current exported `.d.ts` before use. Older installed typings may include widgets/PDF only: refresh the SDK declarations, and verify that the installed app version supports the server methods. Source exports tagged `@internal`, including knowledge-indexing helpers and `recognizePdf`, are not part of this public contract.
 
@@ -131,17 +149,17 @@ Carry the selected DTOs into results programmatically: map their `id`, `hash` an
 
 `createVaultFolder` creates a new folder, including when a name is reused. For an existing target, read its hierarchy first. When creating an import tree, `ensureVaultFolders(ctx, [['Reports', '2026']], parentId)` reuses matching sibling names and creates missing prefixes. It returns both `['Reports']` and `['Reports', '2026']`, not one result per requested leaf. Pass nonempty path segments, at most ten segments per path and 500 paths per call; longer/larger inputs are truncated. Read before retrying after an uncertain result or if duplicate siblings already exist.
 
-Folder rename/move/delete checks management rights. Move rejects the folder itself and its descendants as destinations. **Deleting a folder recursively deletes its descendants and file records.** Limit this to the user's requested subtree; it is not the storage service's soft-delete/restore API.
+Folder rename/move/delete needs Manager on that folder; a move also needs Editor on the destination, and moving to the top level makes the caller the folder's owner. Move rejects the folder itself and its descendants as destinations. **Deleting a folder recursively deletes its descendants and file records.** Limit this to the user's requested subtree; it is not the storage service's soft-delete/restore API.
 
 ### Folder metadata
 
-`updateVaultFolder` requires management rights. All `UpdateVaultFolderParams` fields are optional; omission/`undefined` preserves the field. It returns `UpdatedVaultFolder extends VaultFolder`, with `publication?: VaultFolderPublicationState` present when `published` or `allowVideoDownload` was supplied. Without those parameters, absence of `publication` says nothing about current publication state. Moving uses the separate `moveVaultFolder` method; `parentId` is not an update field.
+`updateVaultFolder` requires Manager on the folder. All `UpdateVaultFolderParams` fields are optional; omission/`undefined` preserves the field. It returns `UpdatedVaultFolder extends VaultFolder`, with `publication?: VaultFolderPublicationState` present when `published` or `allowVideoDownload` was supplied. Without those parameters, absence of `publication` says nothing about current publication state. Moving uses the separate `moveVaultFolder` method; `parentId` is not an update field.
 
 | Field | Type and behavior |
 | --- | --- |
 | `name` | Nonempty trimmed string |
 | `description` | Plain text, trimmed, at most 10,000 characters; `null` or an empty string clears it, returning `null`. Newlines remain; Vault and published folder pages display it as text |
-| `access` | `'private'`, `'staff'`, `'admins'` or `'inherit'`; inheritance is valid only for a nested folder and uses the nearest ancestor setting. Changing it does not revoke public publications |
+| `access` | `'private'`, `'staff'`, `'admins'` or `'inherit'`; inheritance is valid only for a nested folder and uses the nearest ancestor setting. Changing it does not revoke public publications. Under per-folder access it sets the folder's tier grants (`staff`: «Все сотрудники» Editor; `admins`: «Администраторы» Manager; `private`, `inherit`: neither) and, on a subfolder, the inheritance switch (off for `admins` and `private`); grants to people and Custom Roles stay. Reads then return a summary of those settings |
 | `position` | Integer ≥ 0 for display order within the parent |
 | `publicLinks` | Boolean controlling new uploads through Vault. Any ancestor's `true` enables public uploads in descendants; a child's `false` leaves that inheritance active. Existing hashes retain their access mode; an independent Storage upload uses its own `protected` option |
 | `coverHash` | Existing public image hash or `null` to clear |
@@ -153,7 +171,7 @@ Pass only one of `coverHash` / `coverFileId`. Selecting `coverFileId` permanentl
 
 ## Publish a folder
 
-When the user asks to publish a Vault folder or manage its public link, use `updateVaultFolder`. Publishing exposes its current files and nested folders, including files added later, to anyone with the link. For a temporary download of one file, use [Storage shared URLs](storage.md#protected-files-and-shared-urls). Writes and publication reads require folder management rights; creating a publication also requires a real user.
+When the user asks to publish a Vault folder or manage its public link, use `updateVaultFolder`. Publishing exposes its current files and nested folders, including files added later, to anyone with the link. For a temporary download of one file, use [Storage shared URLs](storage.md#protected-files-and-shared-urls). Writes require Manager on the folder; creating a publication also requires a real user. Reading the publication state needs Viewer under per-folder access (management rights under the older `access` setting).
 
 | Intent | Call | Publication result |
 | --- | --- | --- |
@@ -223,7 +241,7 @@ For a server-generated report, first obtain the stored hash from [text-file crea
 | `deleteVaultFile` | `id: string` | `void`; throws on failure |
 | `deleteVaultFiles` | `ids: string[]` | Same batch result |
 
-Mutations use **Vault record IDs**, not hashes or numeric FileService IDs. Renaming changes the Vault display name, not the original storage upload filename. Moving preserves the record ID/hash and checks the destination's access. A move to personal root (`null`) is allowed only for the caller's own file.
+Mutations use **Vault record IDs**, not hashes or numeric FileService IDs, and need Editor on the file's folder. Renaming changes the Vault display name, not the original storage upload filename. Moving preserves the record ID/hash and needs Editor on both folders. A move to personal root (`null`) is allowed only for the caller's own file.
 
 Batch move/delete deduplicates IDs and processes at most 500 per call. Inspect **both** `completed` and `failed`; a returned result may be partial success. Retry only failures after inspecting current state.
 
