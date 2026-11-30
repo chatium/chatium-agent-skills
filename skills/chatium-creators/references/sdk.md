@@ -5,7 +5,7 @@
 
 API вызывается серверным кодом аккаунта/Workspace под реальным Developer/Owner.
 Проверь exports в текущих `.d.ts`; при отсутствии свежих методов обнови `chatium get-typings`.
-Если runtime ещё не получил эту версию Store, сообщи о недоступном SDK и используй кабинет,
+Если нужного метода нет в runtime, проверь версию и сообщи, какой шаг пока недоступен;
 не подменяй методы прямым доступом к таблицам. Примеры ниже исполняются из checkout
 нужного аккаунта согласно [exec](../../chatium-development/exec.md).
 
@@ -13,22 +13,16 @@ API вызывается серверным кодом аккаунта/Workspac
 
 ```sh
 chatium exec --write <<'TS'
-import { getCreatorContext, getCreatorCatalogOptions } from '@store/sdk'
-return { context: await getCreatorContext(ctx), options: await getCreatorCatalogOptions(ctx) }
+import { getCreatorContext, beginCreatorConnection } from '@store/sdk'
+const state = await getCreatorContext(ctx)
+if (state.connected) return { connected: true, profile: state.profile }
+if (state.links.employeeApproval) return { action: 'approve-employee', url: state.links.employeeApproval }
+const next = await beginCreatorConnection(ctx)
+return { action: next.action, url: next.approvalUrl, expiresAt: next.expiresAt }
 TS
 ```
 
-```sh
-chatium exec --write <<'TS'
-import { beginCreatorConnection } from '@store/sdk'
-return await beginCreatorConnection(ctx)
-TS
-```
-
-Покажи владельцу `approvalUrl` и попроси вернуться в исходный чат после подключения.
-Если профиля ещё нет, его можно создать и подключить по той же ссылке. После возвращения
-перечитай контекст и проверь `connected:true`. Проверка рабочего места использует
-служебные операции, поэтому даже начальное чтение выполняется с `--write`.
+Для каждого значения `action` используй текст и адресата из [первого входа](onboarding.md#первый-вход). После подтверждения проверь `connected:true`. Начальное чтение также выполняется с `--write`.
 Ссылка временная, токен не сохраняют в исходниках/документации.
 `getCreatorContext` без подключения доступен для диагностики. Справочники и discovery
 исходных плагинов тоже доступны до подключения; остальные операции требуют его.
@@ -41,12 +35,12 @@ TS
 | Метод | Аргумент | Результат |
 | --- | --- | --- |
 | `getCreatorContext` | нет | accountId/accountHost/userId, connected, connectionId, profile или null, publicationAccess или null, links |
-| `beginCreatorConnection` | нет | approvalUrl, expiresAt; создаёт одноразовую заявку |
+| `beginCreatorConnection` | нет | action, approvalUrl, expiresAt. Для сотрудника повторно использует его действующий запрос |
 | `disconnectCreatorAccount` | нет | success; отзывает разрешение текущего пользователя, сохраняет привязку аккаунта |
 | `updateCreatorProfile` | `{expectedUpdatedAt, patch}` | обновлённый profile |
 | `getCreatorCatalogOptions` | нет | categories, skillCategories, languages |
 | `listCreatorSolutions` | `{kind,limit?,offset?}` | карточки своего кабинета; limit 1–100, default 50, offset 0–10000 |
-| `getCreatorSolution` | `{kind,id}` | карточка + publicationIssues |
+| `getCreatorSolution` | `{kind,id}` | карточка, publicationIssues, issueLinks, links.editor и links.pricing |
 | `createCreatorTemplate` | `{slug,fields}` | новый черновик шаблона |
 | `updateCreatorSolution` | `{kind,id,expectedUpdatedAt,patch}` | обновлённая карточка |
 | `getCreatorPluginSources` | нет | directories и apps исходного аккаунта |
@@ -55,7 +49,7 @@ TS
 | `createCreatorTemplateUpload` | нет | uploadUrl, expiresInSeconds, fieldName |
 | `setCreatorTemplateArchive` | `{id,hash,expectedUpdatedAt}` | карточка с новой revision |
 | `getCreatorTemplateArchive` | `{id}` | archiveUrl, expiresAt, revision |
-| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt}` | `{success,issues}`; без публикации |
+| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt}` | `{success,issues}`; при отказе также issueLinks |
 | `withdrawCreatorPublication` | `{kind,id,expectedUpdatedAt}` | карточка без заявки; published не меняется |
 | `unpublishCreatorSolution` | `{kind,id,expectedUpdatedAt}` | карточка с isPublished=false; покупки не удаляются |
 
@@ -69,7 +63,7 @@ TS
 
 По просьбе «дай Анне доступ» вызови `setCreatorAgentEmployeeAccess(ctx, {userId, enabled: true})` для однозначно найденной Анны. Если совпадений несколько, предложи выбрать по имени и почте. Уточни, какой именно доступ нужен, если из разговора неясно, что речь об агенте креатора. При отзыве передай `enabled: false`. Ответ содержит `userId`, `hasAccess` и `changed`. Значение `changed: false` означает, что нужное состояние уже было установлено. После тайм-аута перечитай состояние. Объясни владельцу, что сотрудник сможет работать со всеми решениями профиля, включая решения из других аккаунтов.
 
-Если сотрудника нет в списке, проверь рабочий аккаунт и роль сотрудника. Системную роль меняют отдельно. При `STORE_CREATOR_CONNECTION_REQUIRED` используй обычное подключение владельца. При `STORE_CREATOR_OWNER_REQUIRED` покажи владельцу вкладку **Настройки → Аккаунты и агент** по `getCreatorContext(ctx).links.connections`. Там он может нажать **Добавить сотрудника** и одобрить запрос вручную. Отдельное рабочее место сотруднику для отправки решения на проверку не требуется.
+Если сотрудника нет в списке, проверь рабочий аккаунт и роль сотрудника. Системную роль меняют отдельно. При `STORE_CREATOR_CONNECTION_REQUIRED` перечитай контекст и выбери шаг для этого сотрудника. При `STORE_CREATOR_OWNER_REQUIRED` дай `getCreatorContext().links.employeeInvitation` для конкретного коллеги: он нажимает **Запросить доступ** под своим пользователем. Появившуюся ссылку подтверждает владелец. Если прямую выдачу поручил сам владелец, вначале используй SDK. Подтверждением результата служит `hasAccess:true` либо `connected:true` в контексте самого сотрудника. Отдельное рабочее место сотруднику для отправки решения на проверку не требуется.
 
 ## Поля
 
