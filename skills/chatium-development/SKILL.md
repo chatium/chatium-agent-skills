@@ -49,6 +49,8 @@ For **receiving staff notifications in code**, read [Notification handlers](noti
 
 When asked to add notifications or alerts for account administrators, employees, or other Staff+ users, read [Notifications](notifications.md) and use `sendNotification` from `@store/sdk`. This is the shared notification mechanism for **any account code, workspace, application, or plugin**, including form handlers, payment callbacks, automation actions, and background jobs. The user does not need to mention Store or choose it as a channel: Store supplies the API; it is not a restriction on where notifications can originate.
 
+For bursts such as registrations or orders, use [one summary per interval](notifications.md#summaries-for-high-volume-events).
+
 Account/workspace notifications require an explicit local `source.key`. Register settings in both account and plugin code with `app.manifest('@store/notification-types', notificationTypesManifest, value)`, importing the typed handle from `@store/sdk`. Declarations are static: no `ctx`, database reads or async code. Plugins may omit the source key; their keys are always namespaced by the plugin. Read the reference for flat/grouped declarations and matching the sent source.
 
 For staff e-mail notifications, first check the current user's `ctx.user.confirmedEmail`. A typed address is not a delivery override. If the address is absent or the user wants a different one, explain that they must add/confirm it in their profile at `/app/users/me`; an enabled e-mail preference alone is insufficient. Do not substitute Sender, set an unverified contact, or debug delivery before checking this prerequisite. See [E-mail prerequisites](notifications.md#e-mail-prerequisites).
