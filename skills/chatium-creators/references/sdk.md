@@ -49,7 +49,7 @@ TS
 | `createCreatorTemplateUpload` | нет | uploadUrl, expiresInSeconds, fieldName |
 | `setCreatorTemplateArchive` | `{id,hash,expectedUpdatedAt}` | карточка с новой revision |
 | `getCreatorTemplateArchive` | `{id}` | archiveUrl, expiresAt, revision |
-| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt}` | `{success,issues}`; при отказе также issueLinks |
+| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt,sourceUrl?,requestedSlug?,creatorReply?,permissions?}` | `{success,issues}`; при отказе также issueLinks |
 | `withdrawCreatorPublication` | `{kind,id,expectedUpdatedAt}` | карточка без заявки; published не меняется |
 | `unpublishCreatorSolution` | `{kind,id,expectedUpdatedAt}` | карточка с isPublished=false; покупки не удаляются |
 
