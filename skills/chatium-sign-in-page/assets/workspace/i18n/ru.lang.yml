@@ -23,20 +23,8 @@
 - key: Phone number
   val: Номер телефона
 
-- key: Sign in with password
-  val: Войти по паролю
-
-- key: Password
-  val: Пароль
-
-- key: Enter password
-  val: Введите пароль
-
 - key: Processing...
   val: Обработка...
-
-- key: Sign in
-  val: Войти
 
 - key: Send code
   val: Отправить код
@@ -70,9 +58,6 @@
 
 - key: Error confirming code
   val: Ошибка при подтверждении кода
-
-- key: Enter password error
-  val: Введите пароль
 
 - key: Authentication error
   val: Ошибка при авторизации

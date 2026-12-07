@@ -43,7 +43,7 @@ export const signInPage = app.get('/', async (ctx, req) => {
         <title>{ctx.t('Authorization')}</title>
       </head>
       <body style="margin:0">
-        <SignIn phone={!!providers.Sms} email={!!providers.Email} password={!!providers.Password}
+        <SignIn phone={!!providers.Sms} email={!!providers.Email}
           back={back} systemLogin={systemLogin} telegramUrl={telegramUrl} />
       </body>
     </html>

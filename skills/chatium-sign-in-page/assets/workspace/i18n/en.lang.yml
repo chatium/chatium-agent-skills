@@ -23,20 +23,8 @@
 - key: Phone number
   val: Phone number
 
-- key: Sign in with password
-  val: Sign in with password
-
-- key: Password
-  val: Password
-
-- key: Enter password
-  val: Enter password
-
 - key: Processing...
   val: Processing...
-
-- key: Sign in
-  val: Sign in
 
 - key: Send code
   val: Send code
@@ -70,9 +58,6 @@
 
 - key: Error confirming code
   val: Error confirming code
-
-- key: Enter password error
-  val: Enter password
 
 - key: Authentication error
   val: Authentication error

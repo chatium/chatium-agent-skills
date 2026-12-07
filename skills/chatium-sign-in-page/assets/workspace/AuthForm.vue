@@ -1,18 +1,17 @@
 <template>
   <form @submit.prevent="submit">
     <template v-if="!sent">
-      <label for="identity">{{ ctx.t(email ? 'Email address' : 'Phone number') }}</label>
+      <label for="identity">{{ email ? ctx.t('Email address') : ctx.t('Phone number') }}</label>
       <input id="identity" v-model.trim="identity" required :type="email ? 'email' : 'tel'"
         :autocomplete="email ? 'email' : 'tel'" :placeholder="email ? 'name@example.com' : '+7 999 123-45-67'" />
-      <label v-if="password"><input type="checkbox" v-model="usePassword" /> {{ ctx.t('Sign in with password') }}</label>
     </template>
     <template v-else>
-      <label for="code">{{ ctx.t(email ? 'Code sent to address' : 'Code sent to number') }} {{ identity }}</label>
+      <label for="code">{{ email ? ctx.t('Code sent to address') : ctx.t('Code sent to number') }} {{ identity }}</label>
       <input id="code" v-model.trim="code" required inputmode="numeric" autocomplete="one-time-code"
         pattern="[0-9]+" :placeholder="ctx.t('Enter code')" />
     </template>
-    <button class="primary" :disabled="busy">{{ ctx.t(sent ? 'Confirm' : usePassword ? 'Sign in' : 'Send code') }}</button>
-    <button v-if="sent" type="button" :disabled="busy" @click="reset">{{ ctx.t(email ? 'Change email' : 'Change number') }}</button>
+    <button class="primary" :disabled="busy">{{ sent ? ctx.t('Confirm') : ctx.t('Send code') }}</button>
+    <button v-if="sent" type="button" :disabled="busy" @click="reset">{{ email ? ctx.t('Change email') : ctx.t('Change number') }}</button>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
   </form>
 </template>
@@ -22,14 +21,12 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps<{
   method: 'email' | 'phone'
-  password: boolean
   back: string
 }>()
 const email = computed(() => props.method === 'email')
 const identity = ref('')
 const code = ref('')
 const sent = ref(false)
-const usePassword = ref(false)
 const busy = ref(false)
 const error = ref('')
 let pending: AbortController | undefined
@@ -46,11 +43,6 @@ type AuthAction = { type: string; url?: string; modalResult?: string; toast?: st
 async function submit() {
   if (busy.value) return
   const key = email.value ? identity.value.toLowerCase() : identity.value.replace(/\D/g, '')
-  if (usePassword.value) {
-    const query = new URLSearchParams({ it: email.value ? 'Email' : 'Phone', ik: key, back: props.back })
-    window.location.assign('/s/auth/password?' + query)
-    return
-  }
   const provider = email.value ? 'email' : 'sms'
   const operation = sent.value ? 'confirm' : 'send'
   const body: Record<string, string> = { [props.method]: key, back: props.back }
