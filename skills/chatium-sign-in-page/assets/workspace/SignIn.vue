@@ -10,7 +10,6 @@
       <AuthForm v-if="phone || email" :key="method" :method="method"
         :back="back" />
       <a v-if="telegramUrl" class="telegram" :href="telegramUrl">{{ ctx.t('Sign in with Telegram') }}</a>
-      <a class="system" :href="systemLogin">{{ ctx.t('Standard sign-in') }}</a>
     </section>
   </main>
 </template>
@@ -24,7 +23,6 @@ const props = defineProps<{
   phone: boolean
   telegramUrl?: string
   back: string
-  systemLogin: string
 }>()
 const methods = ['phone', 'email'] as const
 const method = ref<'phone' | 'email'>(props.phone ? 'phone' : 'email')
@@ -45,7 +43,6 @@ const method = ref<'phone' | 'email'>(props.phone ? 'phone' : 'email')
 .auth-card input { box-sizing: border-box; width: 100%; padding: .75rem; border: 1px solid #aaaeb9; border-radius: .5rem; }
 .auth-card .primary, .auth-card .telegram { display: block; padding: .75rem; background: #2252bc; color: white; text-align: center; border-radius: .5rem; text-decoration: none; }
 .auth-card .telegram { margin-top: 1rem; background: #096f9c; }
-.auth-card .system { display: block; margin-top: 1rem; text-align: center; }
 .auth-card .error { color: #a02121; }
 .auth-card button:disabled { opacity: .6; cursor: default; }
 </style>

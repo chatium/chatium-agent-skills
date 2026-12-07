@@ -85,6 +85,3 @@
 
 - key: Authorization
   val: Authorization
-
-- key: Standard sign-in
-  val: Standard sign-in

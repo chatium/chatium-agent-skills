@@ -19,14 +19,6 @@ function localReturnPath(value: unknown): string {
 export const signInPage = app.get('/', async (ctx, req) => {
   const providers = await getEnabledAuthProviders(ctx)
   const back = localReturnPath(req.query.back)
-  const fromApiCall = req.query.fromApiCall === '1' || req.query.fromApiCall === 'true'
-  const systemLogin = ctx.account.url('/s/auth/signin', {
-    queryParams: { system: '1', back, fromApiCall: fromApiCall ? '1' : undefined },
-  })
-
-  // The platform presenter dismisses the modal and retries the original API call.
-  if (fromApiCall) return ctx.account.redirect(systemLogin)
-
   let telegramUrl: string | undefined
   if (providers['telegram-auth']) {
     try {
@@ -44,7 +36,7 @@ export const signInPage = app.get('/', async (ctx, req) => {
       </head>
       <body style="margin:0">
         <SignIn phone={!!providers.Sms} email={!!providers.Email}
-          back={back} systemLogin={systemLogin} telegramUrl={telegramUrl} />
+          back={back} telegramUrl={telegramUrl} />
       </body>
     </html>
   )
