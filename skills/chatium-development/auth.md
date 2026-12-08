@@ -45,6 +45,8 @@ For avatars, obtain the stored hash through the [upload flow](storage.md#upload-
 
 ## Sign-in and sign-out
 
+For a custom account sign-in page or changes to `signInPath`, use [chatium-sign-in-page](../chatium-sign-in-page/SKILL.md).
+
 Link to an existing protected page through its RouteRef; `requireRealUser` lets Chatium initiate authentication. For an explicit modern-auth sign-in link, use `/s/auth/signin?back=<encoded-local-path>`. Given an exported profile page reference, the target is `encodeURIComponent(profileRoute.path())`; chain `.query(...)` before `.path()` when needed.
 
 Unless the task specifies another destination, return after sign-in to the local page that initiated it, preserving its query parameters. Use that page's RouteRef for a known destination; validate a supplied return path as local before using it, never accepting an arbitrary external redirect.
