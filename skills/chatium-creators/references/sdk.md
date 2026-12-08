@@ -38,9 +38,9 @@ TS
 | `beginCreatorConnection` | нет | action, approvalUrl, expiresAt. Для сотрудника повторно использует его действующий запрос |
 | `disconnectCreatorAccount` | нет | success; отзывает разрешение текущего пользователя, сохраняет привязку аккаунта |
 | `updateCreatorProfile` | `{expectedUpdatedAt, patch}` | обновлённый profile |
-| `getCreatorCatalogOptions` | нет | categories, skillCategories, languages |
+| `getCreatorCatalogOptions` | нет | categories, skillCategories, languages, permissionOptions |
 | `listCreatorSolutions` | `{kind,limit?,offset?}` | карточки своего кабинета; limit 1–100, default 50, offset 0–10000 |
-| `getCreatorSolution` | `{kind,id}` | карточка, publicationIssues, issueLinks, links.editor и links.pricing |
+| `getCreatorSolution` | `{kind,id}` | карточка, publicationIssues, issueLinks, links.editor, links.pricing, declaredPermissions, unavailablePermissions, reviewRounds |
 | `createCreatorTemplate` | `{slug,fields}` | новый черновик шаблона |
 | `updateCreatorSolution` | `{kind,id,expectedUpdatedAt,patch}` | обновлённая карточка |
 | `getCreatorPluginSources` | нет | directories и apps исходного аккаунта |
