@@ -16,6 +16,8 @@ and launch. It uses `chatium-development` for platform SDKs and application code
 sites through Tailwind and Font Awesome migration, Vue SSR and Google Fonts bundling,
 with preview checks and before/after rendering measurements.
 
+[chatium-sign-in-page](skills/chatium-sign-in-page/SKILL.md) creates and previews a custom account sign-in page, edits the existing workspace, and connects the page on request.
+
 [chatium-domain-email](skills/chatium-domain-email/SKILL.md) connects account domains
 and Chatium Email through the public SDKs, preserves existing DNS/mail services,
 and verifies HTTPS, DNS, transport and mailbox readiness separately from test-message delivery.
