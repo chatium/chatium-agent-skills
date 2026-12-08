@@ -1,0 +1,4 @@
+interface:
+  display_name: "Страница входа"
+  short_description: "Создать, изменить или подключить страницу авторизации аккаунта"
+  icon_small: "./assets/icon.svg"
