@@ -88,6 +88,11 @@ the target again before retrying, especially when creating custom items.
   menu labels/icons. They do not rename the left menu.
 
 Create folders, links and Workspace items in the same save with `items`.
+
+For a URL the user wants to open with the left menu in the browser, use
+`target: { type: 'url', href, openIn, inSidebarFrame: true }`. Use an
+account-relative path or an HTTPS URL that allows framing. Preserve the requested
+direct `openIn` behavior for clients and other entry points.
 Give each a unique `tempId` matching `draft:[a-z0-9:-]+` and reference it from
 the snapshot, including child `parentId`. The response's `itemIdMap` maps these
 temporary IDs to permanent IDs; use the permanent IDs on later saves.
