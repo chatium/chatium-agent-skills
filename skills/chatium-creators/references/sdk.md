@@ -46,6 +46,8 @@ TS
 | `getCreatorPluginSources` | нет | directories и apps исходного аккаунта |
 | `registerCreatorPlugin` | `{directory,slug}` | карточка собственного нативного плагина |
 | `installCreatorPlugin` | `{id}` | slug, url, permissions, requiresUserNotification |
+| `getCreatorPluginTestAccounts` | `{id}` | editable, maximum, allocated, accounts |
+| `updateCreatorPluginTestAccount` | `{id,account,enabled}` | список тестовых аккаунтов и ссылки на установку |
 | `createCreatorTemplateUpload` | нет | uploadUrl, expiresInSeconds, fieldName |
 | `setCreatorTemplateArchive` | `{id,hash,expectedUpdatedAt}` | карточка с новой revision |
 | `getCreatorTemplateArchive` | `{id}` | archiveUrl, expiresAt, revision |
