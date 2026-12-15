@@ -146,6 +146,33 @@ return await updateCreatorSolution(ctx, {
 Регистрация повторяет ту же пару directory/slug. Для отправленной заявки достаточно
 свежего чтения reviewRequestedAt. Не инициируй бесконечные retries.
 
+## Включить приложения в шаблон
+
+Найди шаблон и приложения через `listCreatorSolutions(ctx, { kind: 'template' })`
+и `listCreatorSolutions(ctx, { kind: 'plugin' })`. При необходимости пройди страницы
+через `limit` и `offset`. Выбирай приложения с `canIncludeInTemplate: true` из того же
+профиля. Нужен строковый `id` карточки Store. Числовой `pluginId` здесь не подходит.
+
+Объясни креатору, что доступ к приложениям входит во все тарифы, включая бесплатный.
+Если платное приложение попадёт в бесплатный комплект, предупреди об этом до сохранения.
+При создании передай `fields.linkedPluginIds` в `createCreatorTemplate`.
+Чтобы добавить приложение в существующий шаблон, сохрани прежние связи.
+
+```ts
+const ref = { kind: 'template' as const, id: templateCardId }
+const template = await getCreatorSolution(ctx, ref)
+const linkedPluginIds = [...new Set([...(template.linkedPluginIds ?? []), applicationCardId])]
+await updateCreatorSolution(ctx, {
+  ...ref, expectedUpdatedAt: template.updatedAt, patch: { linkedPluginIds }
+})
+return (await getCreatorSolution(ctx, ref)).linkedPluginIds
+```
+
+Массив целиком заменяет состав, максимум 50 карточек. Для удаления исключи
+нужный ID. Передай `[]` только для очистки всего списка. Сверь ответ с запросом.
+В кабинете это раздел «Приложения в составе шаблона». Покупатель подтверждает
+список и права в своём аккаунте. Изменение состава не запускает установку у клиентов.
+
 ## Включить шаблоны в приложение
 
 Найди нужные карточки в `listCreatorSolutions(ctx, { kind: 'template' })` своего
