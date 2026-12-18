@@ -22,6 +22,14 @@ Current integrations translate the unit this way:
 
 The effective receipt handler owns `receiptPolicy.allowItemOverrides` (default `true`): the payment provider for built-in fiscalization, or the external cash register otherwise. With built-in fiscalization and the flag off, Pay has already replaced fiscal item fields with provider defaults when the attempt was created. For an ordinary receipt handled by an external cash register with the flag off, Pay strips fiscal fields from the receipt request so the cash register uses its own defaults. Partial tranches still receive Pay's computed `paymentMode`. `markingCode` remains per item. Preserve the supplied `measure` and `measureName` when the policy allows them; do not hardcode a single unit for every item.
 
+## Seller tax system for built-in receipts
+
+When `params.provider.selectedKkt === 'built-in'`, read `params.provider.kktProps?.taxationSystem` in `attemptPayment`, `attemptAutoCharge`, and `refundPayment`. For refunds, this is the current setting and may differ from the original receipt. The built-in closing receipt action `createPartialPaymentFulfillmentReceipt` gets `params.kktProps.taxationSystem` directly (see `BuiltInKktReceiptParams` from `@pay/sdk/kkt`). External cash registers have their own settings.
+
+Use `BuiltInKktProps`, `TaxationSystemValue`, and `TAXATION_SYSTEM_VALUES` from `@pay/sdk`. The Pay codes are `osn`, `usn_income`, `usn_income_outcome`, `esn`, `patent`, and `npd` (НПД, professional income tax). Preserve other keys in the action schema.
+
+Map the selected code once per receipt to a value the target API supports. If the code is unsupported, report the configuration error before submitting the request. If it is absent, keep the provider's existing behavior for an unset system. Check both cases and a supported mapping in the outgoing receipt. Never infer the system from item VAT or substitute a different system for `npd`.
+
 ## Record a full payment
 
 After verifying a successful provider transaction, call `successAttemptPayment(ctx, attemptId, { amount?, paidAt?, body?, name?, phone?, email?, card?, savedCardId? })`. `paidAt?: Date` is when funds actually arrived; if omitted, Pay uses the registration time. The created `Payment.paidAt` and callbacks carry that date. A full payment retains the ordinary attempt and receipt flow, even when the provider instance allows partial payments, provided the attempt has no earlier tranches. For a failed or canceled attempt use `failedAttemptPayment(ctx, { attemptId, errorData, status? })`.

@@ -108,6 +108,8 @@ For a receipt, supply an email contact (or a confirmed user email) and `items`. 
 
 The receipt handler's `receiptPolicy.allowItemOverrides` flag is on by default. When on, item `vat`, `paymentObject`, `paymentMode`, `measure`, and `measureName` can override handler defaults. When off, built-in fiscalization replaces these fields from payment-provider settings while creating the attempt; for an ordinary payment, an external cash register receives them stripped from the receipt request and applies its own defaults. Partial tranches still receive Pay's computed `paymentMode`. `markingCode` stays item-specific. The policy belongs to the handler that actually issues the receipt, either the payment provider or the external cash register.
 
+The seller chooses the tax system (СНО, including НПД) in the built-in receipt settings of the payment provider. It applies to the whole receipt regardless of item overrides. Do not add `taxationSystem` to checkout arguments, `items`, or `payload`. For provider code, see [how to handle the tax system](payment-providers.md#seller-tax-system-for-built-in-receipts).
+
 Diagnose `Receipt is missing or illegal` from the item/contact data and the fiscalization mechanism selected in the provider settings. Do not automatically switch the provider to a built-in cash register.
 
 ## Saved cards and recurring charges
