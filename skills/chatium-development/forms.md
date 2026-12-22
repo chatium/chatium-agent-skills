@@ -1,6 +1,8 @@
 # Customer forms
 
-Use this flow when a submitted form represents a customer action that the application should retain and expose to CRM or analytics, such as a lead, registration, booking, or order.
+For a purchase form, follow [CRM order checkout](crm-orders.md). Create the order with `createDeal`. CRM emits its order and payment events. Keep a separate application record only for business data with its own lifecycle, such as a seat reservation, and link it to the deal via `subject`.
+
+Use the following flow for a lead, registration, booking or another customer action that needs its own record and CRM or analytics event.
 
 1. Validate and save the submission through its own protected or public POST [RouteRef](routing.md#route-convention-and-inputs). Store the application record in Heap before capturing the event.
 2. Call `captureCustomerEvent` from `@crm/sdk` with the contacts actually supplied, or `appendUserContacts` for an authenticated user's confirmed contacts.

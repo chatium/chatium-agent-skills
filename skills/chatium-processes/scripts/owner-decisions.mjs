@@ -5,6 +5,7 @@ import { findRoot, parseArgs } from './lib/project.mjs'
 import { adoptBuiltPlan } from './lib/adopt-built-plan.mjs'
 import { designContentIssue } from './lib/design-content.mjs'
 import { commissionStatus } from './lib/commission.mjs'
+import { buildGoalReminder } from './lib/implementation-step.mjs'
 import { readProcessBoard } from './lib/board.mjs'
 
 let parsed
@@ -61,6 +62,8 @@ try {
     result = recordOwnerDecision({ root, slug, kind,
       packet: JSON.parse(readFileSync(options.packet, 'utf8')),
       response })
+    if (kind === 'plan' && result.status === 'ready' && response.authority !== 'delegated-test')
+      result.nextAction = buildGoalReminder
   } else if (command === 'status') result = ownerDecisionStatus({ root, slug, kind })
   console.log(JSON.stringify(result, null, 2))
   process.exitCode = ['missing', 'stale', 'declined', 'invalid'].includes(result.status) ? 1 : 0

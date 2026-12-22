@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, writeFi
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { findRoot, parseArgs } from './lib/project.mjs'
+import { designGoalReminder } from './lib/implementation-step.mjs'
 import { canonicalTarget, makeReviewPacket, recordReview, reviewStatus } from './lib/knowledge-review.mjs'
 import { referencePrompt, writeReferenceSnapshot } from './lib/review-library.mjs'
 import { markReviewPacket } from './lib/review-packets.mjs'
@@ -58,6 +59,7 @@ try {
       agentReference: options.agent, packetDirectory: dirname(resolve(options.packet)) })
   } else if (command === 'status') result = reviewStatus({ root, slug, stage })
   else throw Error('Команда должна быть prepare, record или status.')
+  if (stage === 'design' && result.status && result.status !== 'ready') result.nextAction = designGoalReminder
   if (options.json || command === 'prepare') console.log(JSON.stringify(result, null, 2))
   else {
     console.log(`Знания ${slug}, этап ${stage}: ${result.status}.`)
@@ -66,6 +68,7 @@ try {
     for (const gap of result.advisory || []) console.log(`! ${gap.id}: ${gap.reason}\n  → ${gap.nextAction}`)
     for (const error of result.structuralErrors || []) console.log(`✘ ${error}`)
     console.log(`Отчёт: ${result.path}`)
+    if (result.nextAction) console.log(result.nextAction)
   }
   process.exitCode = result.status && result.status !== 'ready' ? 1 : 0
 } catch (e) {

@@ -10,6 +10,7 @@ import { commissionStatus, readRequirement, reviewRequirements, COMMISSION_STAGE
 import { canonicalTarget } from './lib/knowledge-review.mjs'
 import { findRoot, parseArgs } from './lib/project.mjs'
 import { referencePrompt, writeReferenceSnapshot } from './lib/review-library.mjs'
+import { designGoalReminder } from './lib/implementation-step.mjs'
 import { markReviewPacket } from './lib/review-packets.mjs'
 
 let parsed
@@ -34,6 +35,8 @@ try {
   if (!COMMISSION_STAGES.includes(stage)) throw Error('Этап: design, build, test или launch.')
   if (command === 'requirements' || command === 'status') {
     const result = command === 'requirements' ? reviewRequirements({ root, slug, stage }) : commissionStatus({ root, slug, stage })
+    if (command === 'status' && stage === 'design' && result.status !== 'ready')
+      result.nextAction = designGoalReminder
     console.log(JSON.stringify(result, null, 2))
     process.exitCode = command === 'status' && result.status !== 'ready' ? 1 : 0
   } else if (command === 'prepare' || command === 'record') {
@@ -92,6 +95,7 @@ try {
       const result = record({ root, slug, packet: JSON.parse(readFileSync(options.packet, 'utf8')),
         report: JSON.parse(readFileSync(options.report, 'utf8')), agentReference: options.agent,
         packetDirectory: dirname(resolve(options.packet)) })
+      if (stage === 'design' && result.status !== 'ready') result.nextAction = designGoalReminder
       console.log(JSON.stringify(result, null, 2))
       process.exitCode = result.status === 'ready' ? 0 : 1
     }

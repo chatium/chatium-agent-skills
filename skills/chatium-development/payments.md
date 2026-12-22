@@ -1,8 +1,8 @@
 # Payments
 
-For order checkout, use CRM orders (`createDeal` from `@crm/sdk`) and `/app/crm/pay?deal=<id>`; CRM owns the amount, line items, Pay callbacks and payment accounting. Do not create a parallel order table or bypass CRM with a direct Pay attempt. Use the low-level public `@pay/sdk` below when implementing a payment integration itself. `runAttemptPayment` creates an `Attempt`; a confirmed transfer becomes a `Payment`. Provider-side methods are in [payment-providers.md](payment-providers.md).
+For a purchase, follow [CRM order checkout](crm-orders.md) from form submission through fulfillment. Create the order with `createDeal` from `@crm/sdk` and open `/app/crm/pay?deal=<id>`. CRM owns the items, amount, payment attempts, Pay callbacks and accounting. Do not create a parallel order table or bypass CRM with a direct Pay attempt. This also applies when the buyer pays with a wallet, credits or bonuses.
 
-For bonuses, tokens, or a wallet, use the built-in internal provider and read [internal-balance-payments.md](internal-balance-payments.md). Ordinary checkout keeps the same `runAttemptPayment` contract; it does not require `source/externalId`. The separate `chargeInternalBalancePayment` SDK performs a protected debit for another user and is restricted to account code and Start.
+Use the [Pay integration API](#create-a-payment-integration) only for work on the payment integration itself. See [payment providers](payment-providers.md) for provider-side methods and [internal balance payments](internal-balance-payments.md) for wallet adapters. The separate `chargeInternalBalancePayment` delegated debit is restricted to account code and Start.
 
 ## Test payments in the current account
 
@@ -32,6 +32,8 @@ Sandbox simulates success, partial payment, error, cancellation and refund witho
 Do not create another account, copy the funnel, switch the account's default provider, or propose a small real charge just to enable this test. If an SDK export is unavailable, refresh installed typings and verify the installed plugin/version. Report the precise missing method or permission and block that payment step; continue independent checks. A separate test account is an explicit testing choice, not a prerequisite for creating sandbox. A sandbox run is not automatically an isolated process TestContext operation and does not prove the customer-facing choice of payment methods works.
 
 ## Create a payment integration
+
+The following examples implement the Pay side of an integration. `runAttemptPayment` creates an attempt and a confirmed transfer becomes a payment. For a CRM order, let CRM initiate the attempt and use its [deal callback](crm-orders.md#asynchronous-fulfillment).
 
 ```ts
 import { runAttemptPayment, validateCaller } from '@pay/sdk'
@@ -96,7 +98,7 @@ payer: {
 
 Pay stores `payer` on the attempt and passes it to the payment provider and external cash register. Do not put company details in `customer.firstName`.
 
-Treat callbacks as authority: redirect URLs are browser UX and can be skipped or opened manually. Call `validateCaller(callerInfo)` in every payment callback. Record transfers idempotently by `payment.id` and guard order fulfillment against repeated or concurrent callbacks; delivery is not an exactly-once guarantee. Callback body types above are inferred from the public function because the SDK does not export them directly.
+Treat callbacks as authority: redirect URLs are browser UX and can be skipped or opened manually. Call `validateCaller(callerInfo)` in every callback originating from Pay. Record transfers idempotently by `payment.id` and guard order fulfillment against repeated or concurrent callbacks; delivery is not an exactly-once guarantee. Callback body types above are inferred from the public function because the SDK does not export them directly.
 
 ## Provider and receipt
 

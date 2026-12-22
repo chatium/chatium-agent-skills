@@ -4,7 +4,13 @@ Use Pay's built-in `pay:internal-balance` provider for purchases paid with an ac
 
 Read the installed `@pay/sdk` types and existing wallet code first. Reuse its balance and ledger; do not create a second wallet. Resolve the owner, units, eligible purchases, rate, rounding, and any limits from the task or existing implementation. Ask only for missing business rules that determine a debit.
 
-## Keep the ordinary checkout contract
+## CRM order checkout
+
+For [CRM orders](crm-orders.md), configure the internal provider as an allowed payment method on the CRM payment page. CRM starts the payment. Check the deal’s `paidInternal` when the product accepts balance payments.
+
+## Pay integration contract
+
+Use these details when implementing the provider integration itself.
 
 - Use `runAttemptPayment(ctx, { subject, amount: [number, currency], description, providerId?, user?, ... })` as in [payments.md](payments.md). It accepts the same `items`, `customer`, `payload`, redirects, and callbacks as other providers.
 - `providerId` is an existing configured instance ID, not `pay:internal-balance`. Find it through SDK or account configuration. The internal provider may be selected explicitly or made the default. A non-default internal instance is not an automatic fallback; saved-card autocharge ignores an internal default.

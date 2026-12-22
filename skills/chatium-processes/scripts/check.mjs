@@ -9,6 +9,7 @@ import { readTestPlan, testStatus } from './lib/process-testing.mjs'
 import { prepareSnapshot, publishSnapshot } from './lib/snapshot.mjs'
 import { verifySnapshot, readBoard, inheritedTypecheck, outstandingBoardAcceptance } from './lib/freshness.mjs'
 import { codeReviewStatus } from './lib/code-review.mjs'
+import { designGoalReminder } from './lib/implementation-step.mjs'
 import { commissionStatus } from './lib/commission.mjs'
 import { ownerDecisionStatus } from './lib/owner-decisions.mjs'
 import { collectKnowledge } from './lib/knowledge.mjs'
@@ -1341,7 +1342,8 @@ if (options.json) {
 } else {
   console.log(`check ${slug}`)
   for (const c of checks) {
-    console.log(`${c.ok ? '✔' : '✘'} ${c.id} — ${c.title}`)
+    const hint = design && c.id === 'reviews' && !c.ok ? ` — ${designGoalReminder}` : ''
+    console.log(`${c.ok ? '✔' : '✘'} ${c.id} — ${c.title}${hint}`)
     for (const e of c.errors) console.log(`    ✘ ${e}`)
     for (const w of c.warnings) console.log(`    ! ${w}`)
   }
