@@ -122,10 +122,11 @@ and role; another profile cannot edit them. A custom item reused by multiple
 role menus changes wherever that item is used; prefer entry `titleAlias` for
 a label specific to one profile.
 
-Workspace targets use `{ type: 'workspace', resultHref, editorHref,
-view: 'result' | 'editor', openIn: 'same-tab' | 'new-tab' }`. Obtain ready URLs
-from the public Start workspace list. Do not pass file IDs or invent source
-paths. Menu visibility does not grant access to the destination page.
+Workspace items always open the result. Use
+`{ type: 'workspace', resultHref, openIn: 'same-tab' | 'new-tab' }`.
+Use the account-relative result URL (for example, `/sales/process`).
+When editing an existing item, keep its `resultHref` and tab preference.
+Menu visibility does not grant access to the destination page.
 
 Limits: 500 entries, 500 hidden IDs, 50 custom creations/updates per save.
 Folders and items marked `menuAvailability: 'web'` cannot be application tabs;
