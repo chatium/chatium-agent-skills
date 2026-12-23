@@ -63,6 +63,15 @@ const catalogUrl = ctx.account.url(solution.kind === 'template'
 
 Порядок действий при `creator-paid-seat` описан в разделе [Рабочее место и привязка аккаунта](onboarding.md#рабочее-место-и-привязка-аккаунта).
 
+Для плагина укажи в `sourceUrl` HTTPS-адрес аккаунта, где зарегистрирован плагин.
+В исходном аккаунте найди в `getCreatorPluginSources(ctx).apps` запись, у которой
+`id` совпадает с `pluginId` из `getCreatorSolution`. Тогда возьми домен из
+`getCreatorContext(ctx).accountHost` и передай `directory` как `sourceDirectory`
+(путь от корня проекта, например `plugins/my-app`). Если креатор спрашивает,
+что указать в кабинете, дай ему адрес аккаунта и путь отдельными строками.
+Если аккаунт неизвестен, уточни его у креатора. Без подтверждённого пути опусти
+`sourceDirectory`. Ссылка на папку в редакторе не требуется.
+
 Когда пользователь поручил отправить готовое решение, вызови `requestCreatorPublication`
 со свежим updatedAt. При success=false покажи issues и исправь доступные поля; юридический
 акцепт передай владельцу. При success=true перечитай состояние:
