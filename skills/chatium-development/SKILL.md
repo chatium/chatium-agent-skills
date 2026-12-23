@@ -143,7 +143,7 @@ Sender manages customer communications over connected Telegram/VK/email/SMS and 
 | --- | --- |
 | Handle incoming private messages, callback buttons, group updates or raw webhooks | [Webhooks](sender-webhooks.md) |
 | Send messages, read history, delete messages or call Telegram/VK APIs | [Messaging](sender-messaging.md) |
-| Connect or select a channel; find or update channels, chats, people, tags or Telegram groups | [Entities](sender-entities.md) |
+| Connect or select a channel, add or remove staff who receive its incoming message notifications, or manage chats, people, tags and Telegram groups | [Entities](sender-entities.md) |
 | Pass start context or UTM data, or link CRM contacts to a messenger using deep links | [Buckets and linking](sender-linking.md) |
 | Find a profile by Telegram username | [Username lookup](sender-telegram-username.md) |
 | Report on message sends, delivery, reads, clicks, blocks, errors or latency | [Sender analytics](sender-analytics.md) |

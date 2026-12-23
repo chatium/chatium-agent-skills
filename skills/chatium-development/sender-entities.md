@@ -26,6 +26,8 @@ import {
   getChannels,
   getChannelsByType,
   findChannels,
+  assignChannelResponsible,
+  unassignChannelResponsible,
   createOrUpdateChannelBySecret,
   findChatByExternalId,
   findChatById,
@@ -114,6 +116,33 @@ const page2 = await findChannels(ctx, {
 })
 
 ```
+
+### Ответственные за канал
+
+Вызывай `assignChannelResponsible` и `unassignChannelResponsible` только из серверного кода аккаунта. Sender отклоняет вызов из плагина независимо от роли пользователя.
+
+#### assignChannelResponsible
+
+Чтобы сотрудник получал уведомления о входящих во всех чатах транспорта, передай `id` канала Sender и `userId` сотрудника текущего аккаунта с ролью `Staff`, `Admin`, `Developer` или `Owner`.
+
+```typescript
+const result = await assignChannelResponsible(ctx, { channelId, userId })
+if (!result.success) throw new Error(result.message)
+const assignmentId = result.responsible.id
+```
+
+Повторный вызов для той же пары возвращает прежнее назначение. Другие ответственные канала сохраняются. Для назначения сотрудника на один диалог используй `assignChat(ctx, { chatId, userId })`.
+
+#### unassignChannelResponsible
+
+Чтобы снять сотрудника с транспорта, передай те же `channelId` и `userId`. Если сотрудник остался ответственным за отдельный чат, он продолжит получать уведомления по этому чату.
+
+```typescript
+const result = await unassignChannelResponsible(ctx, { channelId, userId })
+if (!result.success) throw new Error(result.message)
+```
+
+При успехе `result.removed` показывает, было ли снято назначение. Значение `false` означает, что назначения уже не было.
 
 ### createOrUpdateChannelBySecret
 
