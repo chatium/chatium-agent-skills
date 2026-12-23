@@ -22,6 +22,11 @@ with preview checks and before/after rendering measurements.
 and Chatium Email through the public SDKs, preserves existing DNS/mail services,
 and verifies HTTPS, DNS, transport and mailbox readiness separately from test-message delivery.
 
+[chatium-employee](skills/chatium-employee/SKILL.md) creates an AI employee in an account: the
+interview with the person, the `@ai-agents/employee` manifest, its user, mailbox and starting memory
+through `@ai-agents/sdk`, test dialogs, channels, a person's check of its messages, and later
+corrections.
+
 [chatium-creators](skills/chatium-creators/SKILL.md) guides creator onboarding,
 secure account connections, plugin registration, ZIP templates, skill descriptions
 and catalog publication requests, with manual pricing and payout guidance.

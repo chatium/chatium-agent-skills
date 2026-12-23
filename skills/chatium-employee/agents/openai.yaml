@@ -1,0 +1,4 @@
+interface:
+  display_name: "ИИ-сотрудник"
+  short_description: "Создать, обучить, проверить и подключить ИИ-сотрудника в аккаунте"
+  icon_small: "./assets/icon.svg"
