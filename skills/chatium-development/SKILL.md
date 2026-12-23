@@ -1,6 +1,6 @@
 ---
 name: chatium-development
-description: "Create and edit Chatium account and plugin code: Vue and file-based routes, domain homepages via .chatiumrc, Heap, auth, RBAC permissions and roles, files and Vault, jobs, notifications for staff and administrators, and platform SDK integrations for agents, customer messaging, mailings, automations, payments, analytics, Yandex.Direct and VK Ads, media, CRM, and Google services. Excludes Chatium platform backend development."
+description: "Create and edit Chatium account and plugin code: Vue and file-based routes, domain homepages via .chatiumrc, Heap, auth, RBAC permissions and roles, files and Vault, jobs, notifications for staff and administrators, Chatium group chats and membership, and platform SDK integrations for agents, customer messaging, mailings, automations, payments, analytics, Yandex.Direct and VK Ads, media, CRM, and Google services. Excludes Chatium platform backend development."
 metadata:
   # Не показывать в меню «/» Chatium Code — навык подключается сам; «/chatium-development» работает.
   chatium-menu: hidden
@@ -134,6 +134,12 @@ Automations runs deterministic sequences after events: conditions check state, a
 | Inspect registered events, actions, conditions and their schemas | [Registry](automations-registry.md) |
 | Create, edit, or validate a `.automationConfig.json` sequence; add its management UI when requested | [Configuration](automations-configuration.md) |
 | Resolve stable automation IDs, inspect execution logs or work with Git branches and historical IDs | [Automations SDK](automations-sdk.md) |
+
+### Chatium group chats
+
+For private groups in the Chatium messenger (`/app/chat`), read [Group chats](chat-groups.md). Use `@chat/sdk/account` to create, edit or delete a group, add or remove people including non-staff users, assign group admins, read messages or reply as a bot. Account code can manage groups created with `ensureGroup` without a bot. Reading and sending require a bot in the group.
+
+For Telegram groups use [Sender](sender-entities.md). For an embedded Vue chat room use [Web chat](chat-client.md).
 
 ### Sender
 
