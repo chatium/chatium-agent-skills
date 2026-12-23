@@ -103,9 +103,7 @@ employee on every turn, so the two must agree: when a correction contradicts a l
 
 ## Before you start
 
-- The account must be a Git account on seats, with employees enabled. They are an internal feature: if
-  `/app/agent-process` has no «Сотрудники» tab, ask the Chatium team to enable employees for this
-  account; nothing below works until then.
+- The account must be a Git account on seats.
 - You need the account's code repository (`chatium clone`) and the person must be an admin.
 - `chatium exec` runs the latest successful build of `main`: every snippet below needs the manifest
   already merged and built there.
@@ -168,7 +166,7 @@ employee on every turn, so the two must agree: when a correction contradicts a l
 The employee works only after all eight steps; an employee left after step 2 or 4 answers no one.
 Go through them in order and do not stop between them, except to wait for the person's answer or
 for a step they do themselves. Whenever you end a turn before step 8 is done — the person does a
-step, the Chatium team must enable something — end it with the steps still left and who does each.
+step — end it with the steps still left and who does each.
 Never report the employee as ready before step 8. When the person says «повтори», «продолжай» or the
 like, go on from the first step not yet done.
 
