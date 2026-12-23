@@ -161,7 +161,7 @@ export async function sendAttachment(ctx: app.Ctx, hash: string, uploadToUrl: st
 }
 ```
 
-`files` maps the receiving API's multipart field names to hashes. Alternatively supply `fileFieldName` and `fileHash`. `headers` holds the receiving API's authorization headers. Status is `forwarding`, `success`, `failure` (with HTTP response fields), or `error` (with `reason`). If still forwarding, retain the request ID and check later using [jobs](jobs.md); a first status check is not proof of completion. Inspect an existing operation before resending after an uncertain result.
+`files` maps the receiving API's multipart field names to hashes. Alternatively supply `fileFieldName` and `fileHash`. The receiver sees a technical file name such as `file_123.docx`; to send another one, pass `fileNames: { attachment: 'Report.docx' }`, keyed by the same field name (no `/` or control characters). `headers` holds the receiving API's authorization headers. Status is `forwarding`, `success`, `failure` (with HTTP response fields), or `error` (with `reason`). If still forwarding, retain the request ID and check later using [jobs](jobs.md); a first status check is not proof of completion. Inspect an existing operation before resending after an uncertain result.
 
 ## Lifetime and metadata
 
