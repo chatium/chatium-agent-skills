@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { saveReview } from './review-cycle.mjs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { IMPLEMENTATION_LIMITS } from './implementation.mjs'
 import { collectKnowledge } from './knowledge.mjs'
@@ -75,9 +76,9 @@ export function makeAnalyticsReviewPacket({ root, slug, skillDir = SKILL_DIR }) 
   return withReferenceLibrary(base, collectReferenceLibrary({ root, slug, stage: 'analytics', skillDir }))
 }
 
-export function recordAnalyticsReview({ root, slug, packet, report, agentReference, packetDirectory, skillDir = SKILL_DIR }) {
+export function recordAnalyticsReview({ root, slug, packet, report, agentReference, replaceReason, packetDirectory, skillDir = SKILL_DIR }) {
   if (typeof agentReference !== 'string' || !agentReference.trim() || agentReference.length > 500)
-    throw Error('Нужен идентификатор реального вызова reviewer.')
+    throw Error('Нужен постоянный ID независимого проверяющего.')
   const current = makeAnalyticsReviewPacket({ root, slug, skillDir })
   if (packet.inputDigest !== current.inputDigest) throw Error('План, карта, знания или рубрика изменились. Подготовьте новое заключение.')
   if (packetDirectory) verifyReferenceSnapshot(packetDirectory, packet.referenceLibrary)
@@ -87,14 +88,14 @@ export function recordAnalyticsReview({ root, slug, packet, report, agentReferen
   const result = validateReview(report, current)
   const path = analyticsReviewPath(root, slug)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify({ version: 1, process: slug, stage: 'analytics',
+  const progress = saveReview(path, { version: 1, process: slug, stage: 'analytics',
     status: result.status, inputDigest: current.inputDigest, rubricVersion: current.rubricVersion,
     reviewer: { kind: 'subagent', reference: agentReference }, reviewedAt: new Date().toISOString(),
     inspectedFiles: report.inspectedFiles, inspectedReferences: report.inspectedReferences,
     referenceHashes, ruleDigests: packet.referenceLibrary.ruleDigests,
     skillVersion: packet.referenceLibrary.files.find(file => file.path === 'skills/chatium-processes/SKILL.md')?.sha256,
-    answers: result.answers }, null, 2) + '\n')
-  return { ...result, path }
+    answers: result.answers }, current, replaceReason)
+  return { ...result, path, progress }
 }
 
 export function analyticsReviewStatus({ root, slug, skillDir = SKILL_DIR }) {

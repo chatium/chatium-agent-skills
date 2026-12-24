@@ -4,10 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFi
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { architectureReviewStatus, makeArchitectureReviewPacket, recordArchitectureReview } from './lib/architecture-review.mjs'
-import { makeAnalyticsReviewPacket, recordAnalyticsReview } from './lib/analytics-review.mjs'
+import { architectureReviewPath, makeArchitectureReviewPacket, recordArchitectureReview } from './lib/architecture-review.mjs'
+import { analyticsReviewPath, makeAnalyticsReviewPacket, recordAnalyticsReview } from './lib/analytics-review.mjs'
 import { commissionStatus, readRequirement, reviewRequirements, COMMISSION_STAGES } from './lib/commission.mjs'
 import { canonicalTarget } from './lib/knowledge-review.mjs'
+import { prepareCycle } from './lib/review-cycle.mjs'
 import { findRoot, parseArgs } from './lib/project.mjs'
 import { referencePrompt, writeReferenceSnapshot } from './lib/review-library.mjs'
 import { designGoalReminder } from './lib/implementation-step.mjs'
@@ -15,16 +16,16 @@ import { markReviewPacket } from './lib/review-packets.mjs'
 
 let parsed
 try { parsed = parseArgs(process.argv.slice(2), ['help', 'json'],
-  ['help', 'json', 'stage', 'role', 'node', 'out', 'packet', 'report', 'agent', 'root']) }
+  ['help', 'json', 'stage', 'role', 'node', 'out', 'packet', 'report', 'agent', 'strategy', 'replace-reason', 'root']) }
 catch (error) { console.error(error.message); process.exit(2) }
 const { positional, options } = parsed
 const [command, slug] = positional
 if (options.help || !command || !slug) {
-  console.log('reviews.mjs requirements|prepare|record|status <process> [--stage design|build|test|launch] [--role ROLE] [--node ID] [--out DIR] [--packet FILE --report FILE --agent CALL_ID] [--root DIR] [--json]')
+  console.log('reviews.mjs requirements|prepare|record|status <process> [--stage design|build|test|launch] [--role ROLE] [--node ID] [--out DIR] [--strategy TEXT] [--replace-reason TEXT] [--packet FILE --report FILE --agent REVIEWER_ID] [--root DIR] [--json]')
   process.exit(options.help ? 0 : 2)
 }
 try {
-  const allowed = new Set(['help', 'json', 'stage', 'role', 'node', 'out', 'packet', 'report', 'agent', 'root'])
+  const allowed = new Set(['help', 'json', 'stage', 'role', 'node', 'out', 'packet', 'report', 'agent', 'strategy', 'replace-reason', 'root'])
   if (positional.length !== 2) throw Error('Нужны команда и процесс.')
   for (const [key, value] of Object.entries(options)) {
     if (!allowed.has(key)) throw Error(`Неизвестный параметр --${key}.`)
@@ -36,7 +37,9 @@ try {
   if (command === 'requirements' || command === 'status') {
     const result = command === 'requirements' ? reviewRequirements({ root, slug, stage }) : commissionStatus({ root, slug, stage })
     if (command === 'status' && stage === 'design' && result.status !== 'ready')
-      result.nextAction = designGoalReminder
+      result.nextAction = result.revisit.length
+        ? 'До повторного ревью разбери причины и проверь другой способ исправления: ' + result.revisit.join(', ')
+        : designGoalReminder
     console.log(JSON.stringify(result, null, 2))
     process.exitCode = command === 'status' && result.status !== 'ready' ? 1 : 0
   } else if (command === 'prepare' || command === 'record') {
@@ -68,13 +71,14 @@ try {
         args.splice(3, 0, options.node)
         args.push('--stage', stage === 'test' || stage === 'launch' ? 'result' : 'spec')
       }
-      for (const key of ['out', 'packet', 'report', 'agent']) if (options[key]) args.push(`--${key}`, options[key])
+      for (const key of ['out', 'packet', 'report', 'agent', 'strategy', 'replace-reason']) if (options[key]) args.push(`--${key}`, options[key])
       const child = spawnSync(process.execPath, args, { encoding: 'utf8', cwd: root, stdio: ['inherit', 'pipe', 'pipe'] })
       if (child.stdout) process.stdout.write(child.stdout)
       if (child.stderr) process.stderr.write(child.stderr)
       process.exitCode = child.status ?? 2
     } else if (command === 'prepare') {
       const packet = role === 'analytics' ? makeAnalyticsReviewPacket({ root, slug }) : makeArchitectureReviewPacket({ root, slug })
+      const cycle = prepareCycle(role === 'analytics' ? analyticsReviewPath(root, slug) : architectureReviewPath(root, slug), packet, options)
       const directory = options.out ? resolve(options.out) : mkdtempSync(join(existsSync('/data/external') ? '/data/external' : tmpdir(), `${role}-review-${slug}-`))
       const canonical = canonicalTarget(directory), account = realpathSync(root)
       if (canonical === account || canonical.startsWith(account + sep)) throw Error('Пакет reviewer должен находиться вне аккаунта.')
@@ -85,17 +89,18 @@ try {
       const prompt = `Проведи независимое ревью ${role === 'analytics' ? 'аналитики' : 'архитектуры'} процесса ${slug}${role === 'architecture' ? ' до реализации' : ''}.\nПрочитай пакет ${packetPath}, reviewerInstructions и все questions.\n` +
         referencePrompt(directory, packet) + 'Работай только чтением, не вызывай других агентов. Верни JSON по схеме reviewerInstructions.\n'
       writeFileSync(packetPath, JSON.stringify(packet, null, 2) + '\n', { flag: 'wx' })
-      writeFileSync(promptPath, prompt, { flag: 'wx' })
+      writeFileSync(promptPath, prompt + cycle.prompt, { flag: 'wx' })
       markReviewPacket({ directory, root, slug, role: `${role}-review`, managed: !options.out })
-      console.log(JSON.stringify({ packet: packetPath, prompt: promptPath, library: libraryPath, inputDigest: packet.inputDigest,
+      cycle.register(packetPath)
+      console.log(JSON.stringify({ followUp: cycle.followUp, packet: packetPath, prompt: promptPath, library: libraryPath, inputDigest: packet.inputDigest,
         files: packet.files.length, questions: packet.questions.length, staticErrors: packet.staticChecks.flatMap(item => item.errors) }, null, 2))
     } else {
       if (!options.packet || !options.report || !options.agent) throw Error('Нужны --packet, --report и --agent.')
       const record = role === 'analytics' ? recordAnalyticsReview : recordArchitectureReview
       const result = record({ root, slug, packet: JSON.parse(readFileSync(options.packet, 'utf8')),
-        report: JSON.parse(readFileSync(options.report, 'utf8')), agentReference: options.agent,
+        report: JSON.parse(readFileSync(options.report, 'utf8')), agentReference: options.agent, replaceReason: options['replace-reason'],
         packetDirectory: dirname(resolve(options.packet)) })
-      if (stage === 'design' && result.status !== 'ready') result.nextAction = designGoalReminder
+      if (stage === 'design' && result.status !== 'ready') result.nextAction = result.progress?.warning ?? designGoalReminder
       console.log(JSON.stringify(result, null, 2))
       process.exitCode = result.status === 'ready' ? 0 : 1
     }

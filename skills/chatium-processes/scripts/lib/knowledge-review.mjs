@@ -1,13 +1,16 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { saveReview } from './review-cycle.mjs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { collectKnowledge } from './knowledge.mjs'
-import { reviewPlan } from './review-normalization.mjs'
+import { methodologyContent } from './review-normalization.mjs'
 import { isProcessSlug, SKILL_DIR } from './project.mjs'
 import { changedInspectedReferences, collectReferenceLibrary, informationalReferenceChanges, inspectedReferenceHashes, verifyReferenceSnapshot, withReferenceLibrary } from './review-library.mjs'
 
 export const REVIEW_STAGES = ['design', 'build', 'launch']
 const text = value => typeof value === 'string' && value.trim().length > 0
 const normalized = value => value.replace(/\s+/gu, ' ').trim()
+
+export const riskEvidenceRule = 'Сверь owner.message с choice. Просьба повторить результат не доказывает выбор технологии. Если приписан лишний выбор, укажи расхождение и верни автору на исправление. Подлинность цитаты по копиям в пакете не устанавливается.'
 
 export function collectRiskDecisions(root, slug) {
   const directory = join(root, slug, 'decisions/risk')
@@ -80,7 +83,7 @@ export function makeReviewPacket({ root, slug, stage = 'build' }) {
     file.path.endsWith('.md')).map(file => file.path)
   questions.push(...riskDecisions.map(item => ({ id: `risk.${item.id}`, topic: 'cross-cutting', fromStage: 'design',
     question: `Проверено ли отдельное решение ${item.id} вопреки существенной рекомендации и его последствие для этого этапа?`,
-    lookFor: 'Точный ответ владельца, предложенная альтернатива, осознанный выбор, последствия, границы и контроль; открытый технический или правовой блокер не исчезает из-за согласия владельца.',
+    lookFor: 'Точный ответ владельца, предложенная альтернатива, осознанный выбор, последствия, границы и контроль; открытый технический или правовой блокер не исчезает из-за согласия владельца. ' + riskEvidenceRule,
     applicability: 'Зарегистрированное решение обязательно проверяется на каждом зависимом этапе.',
     evidencePaths: [item.path, `${slug}/PLAN.md`, ...articlePaths],
     requiredEvidenceGroups: [{ paths: [item.path] },
@@ -88,8 +91,7 @@ export function makeReviewPacket({ root, slug, stage = 'build' }) {
       { paths: articlePaths, marker: item.id }], allowNotApplicable: false })))
   const reviewerInstructions = readFileSync(join(method, 'reviewer.md'), 'utf8')
   const base = { version: 1, process: slug, stage, rubricVersion: rubric.version, questions,
-    reviewerInstructions, files: [...knowledge.files.map(file => file.path === `${slug}/PLAN.md`
-      ? { ...file, content: reviewPlan(file.content) } : file),
+    reviewerInstructions, files: [...knowledge.files.map(file => methodologyContent(file, slug)),
     ...riskDecisions.map(({ path, content }) => ({ path, content }))],
     sourceMaterials: knowledge.sourceMaterials, staticChecks: knowledge.checks }
   // Reports themselves, Git SHA, timestamps and unrelated processes are excluded.
@@ -176,7 +178,7 @@ export function validateReview(report, packet) {
     status: blocking.length || structuralErrors.length ? 'needs-work' : 'ready' }
 }
 
-export function recordReview({ root, slug, stage, packet, report, agentReference, packetDirectory }) {
+export function recordReview({ root, slug, stage, packet, report, agentReference, replaceReason, packetDirectory }) {
   checkedString(agentReference, 'agentReference', 500)
   const current = makeReviewPacket({ root, slug, stage })
   if (packet.inputDigest !== current.inputDigest) throw Error('Материалы или рубрика изменились после подготовки пакета. Подготовьте новый пакет и повторите ревью.')
@@ -195,8 +197,8 @@ export function recordReview({ root, slug, stage, packet, report, agentReference
     answers: result.answers }
   const path = reviewPath(root, slug, stage)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify(saved, null, 2) + '\n')
-  return { ...result, path }
+  const progress = saveReview(path, saved, current, replaceReason)
+  return { ...result, path, progress }
 }
 
 export function reviewStatus({ root, slug, stage = 'build' }) {

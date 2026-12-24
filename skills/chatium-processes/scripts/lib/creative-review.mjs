@@ -1,5 +1,6 @@
+import { saveReview } from './review-cycle.mjs'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { creativePacket, creativeStatus } from './creative.mjs'
@@ -449,16 +450,16 @@ function validateReport(report, packet) {
   return { status: blocking.length ? 'needs-work' : 'ready', blocking, advisory }
 }
 
-export function recordCreativeReview({ root, slug, nodeId, stage, packet, report, agentReference }) {
-  if (!text(agentReference)) throw Error('Нужен ID реального вызова независимого reviewer.')
+export function recordCreativeReview({ root, slug, nodeId, stage, packet, report, agentReference, replaceReason }) {
+  if (!text(agentReference)) throw Error('Нужен постоянный ID независимого проверяющего.')
   const current = creativeReviewPacket({ root, slug, nodeId, stage })
   if (packet.inputDigest !== current.inputDigest) throw Error('Материалы изменились после подготовки пакета.')
   const result = validateReport(report, current)
   const path = creativeReviewPath(root, slug, nodeId, stage)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify({ ...report, status: result.status, reviewer: { kind: 'subagent', reference: agentReference },
-    reviewedAt: new Date().toISOString() }, null, 2) + '\n')
-  return { ...result, path }
+  const progress = saveReview(path, { ...report, status: result.status, reviewer: { kind: 'subagent', reference: agentReference },
+    reviewedAt: new Date().toISOString() }, current, replaceReason)
+  return { ...result, path, progress }
 }
 
 export function creativeReviewStatus({ root, slug, nodeId, stage }) {

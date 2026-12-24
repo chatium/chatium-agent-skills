@@ -1,6 +1,6 @@
 // Owner-facing progress describes work on the process, not stages inside the funnel.
-const goalTools = 'В Chatium Code вызови get_goal, при отсутствии незавершённой цели — create_goal. Проверь active + armed. Для своей active + disarmed по прямой просьбе продолжить — update_goal с action resume. Соблюдай правила среды и паузу владельца.'
-export const designGoalReminder = `При поручении разработать процесс веди todo_write. Цель проектирования охватывает исправления и оба ревью до «Строим так?». ${goalTools} Пока можешь исправлять замечания, продолжай в текущем ходе. Сборка требует отдельного согласия.`
+const goalTools = 'В Chatium Code вызови get_goal, при отсутствии незавершённой цели — create_goal. Проверь active + armed. Для своей active + disarmed по прямой просьбе продолжить — update_goal с action resume. Соблюдай правила среды и паузу владельца. Перед blocked сверь выбор с исходным сообщением владельца. Свои ошибки исправляй сам. Пока замечания можно устранить, не блокируй цель, повтори ревью после правок.'
+export const designGoalReminder = `При поручении разработать процесс веди todo_write. Цель проектирования охватывает исправления и оба ревью до «Строим так?». ${goalTools} Сначала reviews status. Исправляй замечания пакетом, продолжай в текущем ходе. Продолжай прежних проверяющих только для затронутых ролей. При риске цикла смени способ исправления. Сборка требует отдельного согласия.`
 export const buildGoalReminder = `При поручении собрать или продолжить процесс сразу проверь цель сборки и приёмки по WORKFLOW.md. ${goalTools}`
 
 const steps = [

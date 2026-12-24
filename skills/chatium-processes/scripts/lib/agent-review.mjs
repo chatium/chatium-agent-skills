@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { saveReview } from './review-cycle.mjs'
+import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve, sep } from 'node:path'
 import { validateProcessAgents } from './agents.mjs'
@@ -145,9 +146,9 @@ export function validateAgentRevisionEvidence(packet, answers) {
     throw Error('При правке роли заключение должно сослаться на прежний источник каждой изменённой роли или ID.')
 }
 
-export function recordAgentReview({ root, slug, packet, report, agentReference, packetDirectory }) {
+export function recordAgentReview({ root, slug, packet, report, agentReference, replaceReason, packetDirectory }) {
   if (typeof agentReference !== 'string' || !agentReference.trim() || agentReference.length > 500)
-    throw Error('Нужен идентификатор реального вызова reviewer.')
+    throw Error('Нужен постоянный ID независимого проверяющего.')
   const current = makeAgentReviewPacket({ root, slug })
   if (packet.inputDigest !== current.inputDigest) throw Error('Материалы или критерии изменились. Подготовьте новый пакет и повторите ревью.')
   if (packetDirectory) verifyReferenceSnapshot(packetDirectory, packet.referenceLibrary)
@@ -158,15 +159,15 @@ export function recordAgentReview({ root, slug, packet, report, agentReference, 
   validateAgentRevisionEvidence(current, result.answers)
   const path = agentReviewPath(root, slug)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify({ version: 1, process: slug, stage: 'agents', status: result.status,
+  const progress = saveReview(path, { version: 1, process: slug, stage: 'agents', status: result.status,
     inputDigest: current.inputDigest, reviewer: { kind: 'subagent', reference: agentReference },
     reviewedAt: new Date().toISOString(), inspectedFiles: report.inspectedFiles,
     inspectedReferences: report.inspectedReferences, referenceHashes,
     ruleDigests: packet.referenceLibrary.ruleDigests,
     rubricVersion: current.rubricVersion,
     skillVersion: packet.referenceLibrary.files.find(file => file.path === 'skills/chatium-processes/SKILL.md')?.sha256,
-    answers: result.answers }, null, 2) + '\n')
-  return { ...result, path }
+    answers: result.answers }, current, replaceReason)
+  return { ...result, path, progress }
 }
 
 export function agentReviewStatus({ root, slug }) {

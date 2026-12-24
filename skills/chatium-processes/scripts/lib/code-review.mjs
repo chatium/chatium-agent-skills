@@ -1,6 +1,7 @@
+import { saveReview } from './review-cycle.mjs'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { collectImplementation } from './implementation.mjs'
 import { reviewPlan, reviewWorkspace } from './review-normalization.mjs'
@@ -89,7 +90,7 @@ export function makeCodeReviewPacket({ root, slug }) {
   const plan = parseTaskPlan(files.find(file => file.path === planPath)?.content || '')
   const workTasks = loadTasks(root, slug).tasks.map(task => taskDefinition(task, plan.find(p => p.id === task.planTask)))
   const rubric = JSON.parse(readFileSync(join(SKILL_DIR, 'build/review-questions.json'), 'utf8'))
-  if (rubric.version !== 8 || !Array.isArray(rubric.questions) || !rubric.questions.length ||
+  if (rubric.version !== 9 || !Array.isArray(rubric.questions) || !rubric.questions.length ||
       rubric.questions.some(q => typeof q.id !== 'string' || !q.id || typeof q.question !== 'string' || !q.question))
     throw Error('Некорректная рубрика ревью реализации.')
   let nodes = []
@@ -137,8 +138,8 @@ export function makeCodeReviewPacket({ root, slug }) {
         'skills/chatium-processes/blocks/message-series.md', 'skills/chatium-processes/blocks/automation.md',
       ] : [])] }))
 }
-export function recordCodeReview({ root, slug, packet, report, agentReference, packetDirectory }) {
-  if (typeof agentReference !== 'string' || !agentReference.trim() || agentReference.length > 500) throw Error('Нужен идентификатор реального вызова reviewer.')
+export function recordCodeReview({ root, slug, packet, report, agentReference, replaceReason, packetDirectory }) {
+  if (typeof agentReference !== 'string' || !agentReference.trim() || agentReference.length > 500) throw Error('Нужен постоянный ID независимого проверяющего.')
   const current = makeCodeReviewPacket({ root, slug })
   if (packet.inputDigest !== current.inputDigest) throw Error('Исходники, план, зависимости или критерии изменились. Подготовьте новый пакет и повторите ревью.')
   if (packetDirectory) verifyReferenceSnapshot(packetDirectory, packet.referenceLibrary)
@@ -154,8 +155,8 @@ export function recordCodeReview({ root, slug, packet, report, agentReference, p
     answers: result.answers }
   const path = codeReviewPath(root, slug)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, JSON.stringify(saved, null, 2) + '\n')
-  return { ...result, path }
+  const progress = saveReview(path, saved, current, replaceReason)
+  return { ...result, path, progress }
 }
 export function codeReviewStatus({ root, slug }) {
   const path = codeReviewPath(root, slug), packet = makeCodeReviewPacket({ root, slug })

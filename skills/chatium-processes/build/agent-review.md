@@ -12,13 +12,13 @@
 node .agents/skills/chatium-processes/scripts/agent-review.mjs prepare <process>
 ```
 
-Команда создаёт `packet.json`, `prompt.md` и неизменяемый снимок справок вне аккаунта. Передай содержимое `prompt.md` отдельному субагенту с чистым контекстом через инструмент своего окружения. Он читает два входных `SKILL.md`, обязательные разделы из `referenceLibrary.required`, затем нужные справки и typings выборочно. Пакет включает фактические инструкции, локальный код, знания, план и сценарии; не редактируй исходники до ответа.
+Команда создаёт `packet.json`, `prompt.md` и неизменяемый снимок справок вне аккаунта. Передай содержимое `prompt.md` независимому субагенту. При повторе продолжай его же по [правилам комиссии](commission.md). Он читает два входных `SKILL.md`, обязательные разделы из `referenceLibrary.required`, затем нужные справки и typings выборочно. Пакет включает фактические инструкции, локальный код, знания, план и сценарии; не редактируй исходники до ответа.
 
 Сохрани полный JSON-ответ ревьюера в файл вне аккаунта и запиши результат:
 
 ```sh
 node .agents/skills/chatium-processes/scripts/agent-review.mjs record <process> \
-  --packet <путь-к-пакету>/packet.json --report <путь-к-ответу>.json --agent <ID-вызова>
+  --packet <путь-к-пакету>/packet.json --report <путь-к-ответу>.json --agent <имя-или-постоянный-ID-ревьюера>
 node .agents/skills/chatium-processes/scripts/agent-review.mjs status <process>
 ```
 

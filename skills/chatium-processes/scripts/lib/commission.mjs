@@ -6,6 +6,7 @@ import { agentReviewStatus } from './agent-review.mjs'
 import { analyticsReviewStatus } from './analytics-review.mjs'
 import { validateProcessAgents } from './agents.mjs'
 import { codeReviewStatus } from './code-review.mjs'
+import { reviewSummary } from './review-cycle.mjs'
 import { creativeReviewStatus } from './creative-review.mjs'
 import { reviewStatus } from './knowledge-review.mjs'
 import { isProcessSlug, rel } from './project.mjs'
@@ -89,12 +90,15 @@ export function commissionStatus({ root, slug, stage = 'test' }) {
   const requirements = reviewRequirements({ root, slug, stage }).map(requirement => {
     try {
       const report = readRequirement({ root, slug, requirement })
-      return { ...requirement, status: report.status, path: report.path,
+      const progress = report.path ? reviewSummary(report.path) : undefined
+      return { ...requirement, status: report.status, path: report.path, progress,
         ...(report.error ? { error: report.error } : {}),
         ...(report.changedReferences ? { changedReferences: report.changedReferences } : {}),
         ...(report.informationalReferences?.length ? { informationalReferences: report.informationalReferences } : {}),
         blocking: (report.blocking || []).map(item => ({ id: item.id, reason: item.reason })) }
     } catch (error) { return { ...requirement, status: 'invalid', error: error.message } }
   })
-  return { process: slug, stage, status: requirements.every(item => item.status === 'ready') ? 'ready' : 'needs-work', requirements }
+  const recordedRounds = requirements.reduce((n, r) => n + (r.progress?.rounds ?? 0), 0)
+  const revisit = requirements.filter(r => r.progress?.requiresStrategy).map(r => r.id)
+  return { process: slug, stage, recordedRounds, revisit, status: requirements.every(item => item.status === 'ready') ? 'ready' : 'needs-work', requirements }
 }

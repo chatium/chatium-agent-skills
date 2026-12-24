@@ -1,3 +1,30 @@
+import { requireYaml } from './yaml.mjs'
+
+// Free text remains authoritative. Omit only implementation anchors, never
+// destinations, audience, trigger, timing, conditions, prices or outcomes.
+export function methodologyContent(file, slug) {
+  if (file.path === slug + '/PLAN.md') {
+    const content = reviewPlan(file.content).replace(/(?<![\w./:-])(?:[\w.-]+\/)+(?:[\w.-]+\.(?:tsx?|jsx?|vue|mjs|table\.ts|agent\.json))(?=[\s\x60|),;]|$)/gu, '<исходник>')
+    return { ...file, content }
+  }
+  if (file.path !== slug + '/process.yaml') return file
+  const yaml = requireYaml()
+  const doc = yaml.parseDocument(file.content)
+  if (doc.errors.length || !yaml.isMap(doc.contents)) return file
+  for (const [section, keys] of [['nodes', ['source', 'agentId', 'creativeRef']], ['links', ['via']]]) {
+    const list = doc.get(section)
+    if (!yaml.isSeq(list)) continue
+    for (const item of list.items) {
+      if (!yaml.isMap(item)) continue
+      for (const key of keys) {
+        const value = item.get(key, true)
+        if (yaml.isScalar(value) && !value.anchor) item.delete(key)
+      }
+    }
+  }
+  return { ...file, content: doc.toString({ lineWidth: 0 }) }
+}
+
 // Administrative progress must not invalidate a semantic review. Normalize
 // only fields whose runtime contract is checked separately by check/decisions.
 export function reviewPlan(content) {

@@ -322,12 +322,12 @@ node .agents/skills/chatium-processes/scripts/creative.mjs status <process> <nod
 
 ```sh
 node .agents/skills/chatium-processes/scripts/creative-review.mjs prepare <process> <node-id> --stage spec
-node .agents/skills/chatium-processes/scripts/creative-review.mjs record <process> <node-id> --stage spec --packet /path/packet.json --report /path/report.json --agent <id>
+node .agents/skills/chatium-processes/scripts/creative-review.mjs record <process> <node-id> --stage spec --packet /path/packet.json --report /path/report.json --agent <имя-или-постоянный-ID-ревьюера>
 node .agents/skills/chatium-processes/scripts/creative-review.mjs status <process> <node-id> --stage spec
 ```
 
 На этапе `result` команда такая же с `--stage result`. Ревьюер — отдельный
-субагент с чистым контекстом; его пакет лежит вне репозитория. Он отвечает
+независимый субагент. При повторе продолжай его же по [правилам комиссии](commission.md). Пакет лежит вне репозитория. Он отвечает
 на все вопросы, подкрепляя положительные ответы цитатами из пакета. Для
 проверенных действий можно приложить `<process>/tests/<node-id>-result.json`
 с `version: 1`, `nodeId` и массивом `cases` (проверенный коммит, действие,

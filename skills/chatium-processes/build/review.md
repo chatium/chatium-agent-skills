@@ -33,7 +33,7 @@ node .agents/skills/chatium-processes/scripts/code-review.mjs prepare <process>
 
 Прочитай `prompt.md` и передай его **содержимое** инструменту отдельного
 субагента без истории основного диалога. Сверь схему доступного инструмента.
-Для DSH:
+При повторе продолжай того же проверяющего по [правилам комиссии](commission.md). Первый вызов в DSH:
 
 ```json
 {
@@ -135,7 +135,7 @@ Reviewer отвечает на все инженерные вопросы из �
 
 ```sh
 node .agents/skills/chatium-processes/scripts/code-review.mjs record <process> \
-  --packet <packet.json> --report <ответ.json> --agent <ID-вызова-субагента>
+  --packet <packet.json> --report <ответ.json> --agent <имя-или-постоянный-ID-ревьюера>
 node .agents/skills/chatium-processes/scripts/code-review.mjs status <process>
 ```
 
@@ -161,7 +161,7 @@ node .agents/skills/chatium-processes/scripts/code-review.mjs status <process>
 Если инструмент неисправен, обозначь конкретный блокер. Основной агент
 не заполняет положительный отчёт сам.
 Исправления блокеров делай в разрешённых границах, затем готовь новый пакет
-и новый независимый вызов. Не стирай неудобное замечание из ответа.
+для того же проверяющего. Не стирай неудобное замечание из ответа.
 
 Изменение включённого кода, общих зависимостей, конфигурации, писем,
 плана, знаний, ресурсов, критериев, обязательных правил или справок из
