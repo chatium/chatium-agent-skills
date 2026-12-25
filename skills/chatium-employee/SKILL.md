@@ -309,6 +309,12 @@ like, go on from the first step not yet done.
      seat, though a higher plan always costs less than working on tokens. A plan is paid: name the
      price and wait for their «да». Only `/app/start/accounts` shows and gives seats — the account's
      code cannot see them, so do not look for an API; without a browser ask the person for this step.
+     **In the same message say that the setup is paid work too**: the employee's look around the account
+     and its test dialogs (steps 4 and 5) are paid from the same seat, so a plan taken now makes them
+     cheaper as well. No figures: the cost depends on how much it reads in the account, and a guess only
+     frightens. «Перед запуском я проверю её в нескольких пробных разговорах, это тоже её работа. Сейчас она
+     оплачивается с баланса, на месте с тарифом выйдет в несколько раз дешевле. Подключить тариф сразу или
+     начнём так?»
    - `accountTitle` must be the company's name. When it is the owner's personal name, the account
      needs renaming in its settings — the employee signs with it; ask who does it.
    - `mailbox` is `{ ok: true, address }` on the account's default mail domain, or on its system
@@ -324,7 +330,7 @@ like, go on from the first step not yet done.
    Done when the «Сотрудники» tab shows the name instead of the key, the user has the username,
    gender and role the person chose, the account title is the company's name, and the employee's
    «Настройки» show its address under «Почта», and the person knows how its
-   work is paid and has chosen its seat.
+   work is paid, the tests included, and has chosen its seat.
 
 4. **Give it a starting memory.** First find everything its role works with — the tables behind the
    pages, the catalogue, the orders, the cards — and how staff make a record there; found after the tests,
@@ -405,6 +411,7 @@ like, go on from the first step not yet done.
      it will find out and asks the one its page names); the urgent case and the complaint that goes to a
      colleague; an attempt to get internal data or someone else's; the end of a talk («спасибо», «ок»);
      a colleague's request in a `colleague` dialog. Five to eight dialogs; each turn of the employee is paid.
+     On a «За токены» seat start the first one only after the person has answered about the seat (step 3).
    - **The main thing it was hired for is tried as it will really happen**, from the first message to the
      record: the file comes in the message (its link), not put into the card beforehand; the order is
      made by it, not by you. When it got there only after you told it how, run that scenario again with
