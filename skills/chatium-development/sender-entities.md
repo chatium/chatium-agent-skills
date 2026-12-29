@@ -157,6 +157,12 @@ if (!result.success) throw new Error(result.message)
 
 **Когда использовать**: При настройке новых каналов связи или обновлении существующих.
 
+## Ответственный и стажировка в одном чате
+
+Для одного диалога используй `assignChat(ctx, { chatId, userId, onlyIfFree: true, reviewRequired: true })` из `@sender/sdk`. При конфликте с другим ответственным обработай `assignee_mismatch`. Ставит на проверку адресный ответ назначенного сотрудника через Sender и его реакцию Telegram. Включай этот режим при установленном Intern. Значение `reviewRequired: false` сохраняет общие требования Intern. Если параметр не передан, при том же ответственном остаётся текущая настройка. При смене ответственного укажи её заново. Для снятия используй `unassignChat(ctx, { chatId, expectedUserId: userId })`.
+
+Для уведомления с ID сообщения читай `findMessageByChatId(ctx, chatId, messageId)`. Для Telegram Bot вызывай `setChatMessageReaction(ctx, { chatId, messageId, reaction, internUserId })` с ID из ленты Sender и одним эмодзи. Фоновый вызов без сессии должен брать `internUserId` из проверенного назначения сотрудника на сервере. Снятие реакции принимает `remove: true`. Если результат содержит `status: 'pending_review'`, дождись решения и не отправляй повторно.
+
 ## Поиск чатов
 
 ### findChatByExternalId
