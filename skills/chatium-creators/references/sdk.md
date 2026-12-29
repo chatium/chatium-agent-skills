@@ -40,7 +40,7 @@ TS
 | `updateCreatorProfile` | `{expectedUpdatedAt, patch}` | обновлённый profile |
 | `getCreatorCatalogOptions` | нет | categories, skillCategories, languages, permissionOptions |
 | `listCreatorSolutions` | `{kind,limit?,offset?}` | карточки своего кабинета; limit 1–100, default 50, offset 0–10000 |
-| `getCreatorSolution` | `{kind,id}` | карточка, publicationIssues, issueLinks, links.editor, links.pricing, declaredPermissions, unavailablePermissions, reviewRounds |
+| `getCreatorSolution` | `{kind,id}` | карточка, publicationIssues, issueLinks, links.editor, links.pricing, links.permissions, permissionUpdateIssues, declaredPermissions, unavailablePermissions, reviewRounds |
 | `createCreatorTemplate` | `{slug,fields}` | новый черновик шаблона |
 | `updateCreatorSolution` | `{kind,id,expectedUpdatedAt,patch}` | обновлённая карточка |
 | `getCreatorPluginSources` | нет | directories и apps исходного аккаунта |
@@ -51,7 +51,7 @@ TS
 | `createCreatorTemplateUpload` | нет | uploadUrl, expiresInSeconds, fieldName |
 | `setCreatorTemplateArchive` | `{id,hash,expectedUpdatedAt}` | карточка с новой revision |
 | `getCreatorTemplateArchive` | `{id}` | archiveUrl, expiresAt, revision |
-| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt,sourceUrl?,sourceDirectory?,requestedSlug?,creatorReply?,permissions?}` | `{success,issues}`; при отказе также issueLinks |
+| `requestCreatorPublication` | `{kind,id,expectedUpdatedAt,sourceUrl?,sourceDirectory?,requestedSlug?,creatorReply?,permissions?}` | `{success,issues}` и при отказе issueLinks. Для опубликованного приложения см. [запрос прав](lifecycle.md#права-после-публикации) |
 | `withdrawCreatorPublication` | `{kind,id,expectedUpdatedAt}` | карточка без заявки; published не меняется |
 | `unpublishCreatorSolution` | `{kind,id,expectedUpdatedAt}` | карточка с isPublished=false; покупки не удаляются |
 
