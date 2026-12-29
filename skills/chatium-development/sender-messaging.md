@@ -72,6 +72,10 @@ await sendMessageToChat(ctx, chatId, {
 
 Передавай внутренний Sender `chatId`, а не ID чата внешнего транспорта. `enabledChannels` ограничивает разрешённые каналы.
 
+#### Имя PDF в Telegram
+
+Чтобы Telegram показал заданные имена, передай в `sendMessageToChat` от 1 до 10 защищённых PDF с `extra: { telegramUploadDocuments: true }`. Это доступно аккаунтам и плагинам. Для каждого элемента `files` нужны `hash`, подписанная ссылка `url` для того же файла из `createSharedDownloadUrl` пакета `@app/storage`, `mime_type: 'application/pdf'` и `name` с расширением `.pdf` без пути, двойных кавычек и управляющих символов. Учитывай срок действия ссылки при проверке куратором. Не смешивай PDF с другими вложениями в этом режиме. Подтверди доставку и имена по истории исходного чата.
+
 ### sendMessageToSession
 
 В качестве `sessionId` используй `window.clrtUid`, который создаёт клиентский счётчик.
