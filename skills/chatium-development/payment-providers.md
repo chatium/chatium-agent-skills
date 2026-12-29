@@ -30,9 +30,28 @@ Use `BuiltInKktProps`, `TaxationSystemValue`, and `TAXATION_SYSTEM_VALUES` from 
 
 Map the selected code once per receipt to a value the target API supports. If the code is unsupported, report the configuration error before submitting the request. If it is absent, keep the provider's existing behavior for an unset system. Check both cases and a supported mapping in the outgoing receipt. Never infer the system from item VAT or substitute a different system for `npd`.
 
+## Report a provider stage
+
+Save `params.attemptId` and `params.provider.id` together when the payment starts. Resolve the same connection for the webhook and verify its signature and merchant before reporting a stage. A CRM deal can have many attempts.
+
+For a verified informational event use the server SDK. Keep one stable key per event across deliveries, including all retries. Different events can have the same stage code.
+
+```ts
+import { recordAttemptProviderEvent } from '@pay/sdk'
+
+const result = await recordAttemptProviderEvent(ctx, {
+  attemptId, providerId, providerOperationId, eventKey,
+  type: 'installment', code: '4', title: 'Договор подписан',
+  normalizedStatus: 'signed', occurredAt,
+})
+if (!result.success) throw new Error(result.error)
+```
+
+Use a short public label without customer data. Omit unknown optional fields. Pass the same `providerOperationId` when confirming the actual payment with either payment method below. Keep `providerTransactionId` for the individual financial transaction. Test duplicate and out-of-order delivery, a different connection and a second application for the same attempt. Signing or a bank refusal alone must never call success or failure handlers.
+
 ## Record a full payment
 
-After verifying a successful provider transaction, call `successAttemptPayment(ctx, attemptId, { amount?, paidAt?, body?, name?, phone?, email?, card?, savedCardId? })`. `paidAt?: Date` is when funds actually arrived; if omitted, Pay uses the registration time. The created `Payment.paidAt` and callbacks carry that date. A full payment retains the ordinary attempt and receipt flow, even when the provider instance allows partial payments, provided the attempt has no earlier tranches. For a failed or canceled attempt use `failedAttemptPayment(ctx, { attemptId, errorData, status? })`.
+After verifying a successful provider transaction, call `successAttemptPayment(ctx, attemptId, { providerTransactionId?, providerOperationId?, amount?, paidAt?, body?, name?, phone?, email?, card?, savedCardId? })`. `paidAt?: Date` is when funds actually arrived; if omitted, Pay uses the registration time. The created `Payment.paidAt` and callbacks carry that date. A full payment retains the ordinary attempt and receipt flow, even when the provider instance allows partial payments, provided the attempt has no earlier tranches. For a failed or canceled attempt use `failedAttemptPayment(ctx, { attemptId, errorData, status? })`.
 
 ## Record installments
 
