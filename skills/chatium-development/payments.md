@@ -4,6 +4,10 @@ For a purchase, follow [CRM order checkout](crm-orders.md) from form submission 
 
 Use the [Pay integration API](#create-a-payment-integration) only for work on the payment integration itself. See [payment providers](payment-providers.md) for provider-side methods and [internal balance payments](internal-balance-payments.md) for wallet adapters. The separate `chargeInternalBalancePayment` delegated debit is restricted to account code and Start.
 
+## Read provider stages
+
+Use `findAttemptProviderEvents(ctx, { attemptId })` from `@pay/sdk` for the history or `{ paymentId }` for the linked operation alone. Add `currentOnly: true` for the latest stage per operation and type. For notifications, handle `@pay/attempt-provider-event` and deduplicate by `event.id`. A late event may have `event.isCurrent === false`. Use the financial callbacks for fulfillment. See [reporting provider stages](payment-providers.md#report-a-provider-stage).
+
 ## Test payments in the current account
 
 An agent can create or retrieve Pay sandbox at any time, including next to live providers. From server-side `chatium exec --write` (or server code):
